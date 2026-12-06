@@ -9,9 +9,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /src
 RUN git clone --depth 1 --recursive https://github.com/tdlib/telegram-bot-api.git
 WORKDIR /src/telegram-bot-api
-RUN mkdir build && cd build \
-    && cmake -DCMAKE_BUILD_TYPE=Release .. \
-    && cmake --build . --target install -j2
+RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+    && cmake --build build --target install -j2
 
 FROM ubuntu:24.04
 
@@ -22,8 +21,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=builder /usr/local/bin/telegram-bot-api /usr/local/bin/telegram-bot-api
 
-RUN mkdir -p /app/telegram-bot-api
-VOLUME ["/app/telegram-bot-api"]
+RUN mkdir -p /var/lib/telegram-bot-api
+VOLUME ["/var/lib/telegram-bot-api"]
 
 EXPOSE 8081
 
