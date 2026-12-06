@@ -4,12 +4,12 @@ Standalone Railway service for the official [Telegram Bot API server](https://gi
 
 ## What this service does
 
-- Builds the official `tdlib/telegram-bot-api` server from source.
-- Runs in `--local` mode and listens on port `8081`.
+- Uses the prebuilt `aiogram/telegram-bot-api` container image, which packages the upstream Telegram Bot API server. This avoids compiling the large C++ codebase during every Railway build.
+- Runs in local mode and listens on port `8081`.
 - Persists Telegram Bot API state in `/var/lib/telegram-bot-api`.
 - Is intended to be reached by the FileToLink bot over Railway private networking; a public domain is not required.
 
-Telegram Local Bot API supports downloads up to 2000 MB. FileToLink's own per-file limit, account quota, and available storage still apply.
+Telegram Local Bot API supports downloads without a size limit and uploads up to 2000 MB. FileToLink's own per-file limit, account quota, and available storage still apply.
 
 ## Deploy on Railway
 
@@ -22,7 +22,7 @@ Telegram Local Bot API supports downloads up to 2000 MB. FileToLink's own per-fi
 5. Do not generate a public domain. The bot should connect through Railway private networking.
 6. Deploy and check the service logs for a successful startup and a listener on port `8081`.
 
-The repository includes a root `Dockerfile` and `railway.toml`; no custom Dockerfile path or start command is needed.
+The repository includes a root `Dockerfile` and `railway.toml`; no custom Dockerfile path or start command is needed. The image is pulled from the container registry instead of being compiled on Railway.
 
 ## Connect FileToLink
 
@@ -38,7 +38,7 @@ Then redeploy FileToLink. Its existing integration uses Aiogram's local Bot API 
 
 ## Important first-time migration
 
-Telegram requires a bot to call `logOut` on the hosted Bot API before it can be used with a Local Bot API server. FileToLink performs this once when it first detects `TELEGRAM_API_BASE`, then records a migration marker in its own persistent storage volume.
+Telegram requires a bot to call `logOut` on the hosted Bot API before it can be used with a Local Bot API server. FileToLink performs this once when it first detects `TELEGRAM_API_BASE`, then records the migration marker in its own persistent storage volume.
 
 - Keep the FileToLink storage volume mounted at `/app/storage`.
 - Do not run another copy of this bot against the hosted Bot API after migration.
@@ -51,15 +51,14 @@ Telegram requires a bot to call `logOut` on the hosted Bot API before it can be 
 - Never commit `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, or the bot token.
 - Only the FileToLink service needs the `TELEGRAM_API_BASE` variable. The bot token is not required by this service's environment.
 
-## Local build
+## Local run
 
 ```bash
-docker build -t filetolink-telegram-api .
 docker run --rm -p 8081:8081 \
   -e TELEGRAM_API_ID=YOUR_API_ID \
   -e TELEGRAM_API_HASH=YOUR_API_HASH \
   -v telegram-api-data:/var/lib/telegram-bot-api \
-  filetolink-telegram-api
+  aiogram/telegram-bot-api:10.5
 ```
 
-Source: [Telegram Bot API server](https://github.com/tdlib/telegram-bot-api).
+Source: [Telegram Bot API server](https://github.com/tdlib/telegram-bot-api). The Docker image is an unofficial container packaging maintained by the Aiogram project.
