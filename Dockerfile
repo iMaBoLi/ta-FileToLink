@@ -22,7 +22,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=builder /usr/local/bin/telegram-bot-api /usr/local/bin/telegram-bot-api
 
 RUN mkdir -p /var/lib/telegram-bot-api
-VOLUME ["/var/lib/telegram-bot-api"]
 
 EXPOSE 8081
 
